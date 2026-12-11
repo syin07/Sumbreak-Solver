@@ -6,10 +6,6 @@ import java.util.List;
 import java.util.Collections;
 
 class Generator {
-    boolean validPosition(Position p, Board board) {
-        return p.row() >= 0 && p.row() < board.height() && p.col() >= 0 && p.col() < board.width();
-    }
-    
     List<Position> getNeighbors(Position p, Board board) { // remember to return the array in random order
         int[][] dirs = {
             {1, 0},
@@ -21,7 +17,7 @@ class Generator {
         List<Position> res = new ArrayList<>();
         for (int[] dir : dirs) {
             Position newPos = new Position(p.row() + dir[0], p.col() + dir[1]);
-            if (validPosition(newPos, board)) { res.add(newPos); }
+            if (board.validPosition(newPos)) { res.add(newPos); }
         }
 
         Collections.shuffle(res);
@@ -97,14 +93,9 @@ class Generator {
 
     public static void main(String args[]) {
         Generator gen = new Generator();
-        GeneratedBoard result = gen.generate(3, 128);
+        GeneratedBoard result = gen.generate(10, 65536);
         
         Renderer renderer = new Renderer();
-        ImageIO_.save(renderer.render(result.board()), "random.png");
-        System.out.println("length: " + result.solution().length());
-
-        for (Move move:result.solution().moves()) {
-            System.out.println(move);
-        }
+        renderer.saveGif(result.board(), result.solution(), "big");
     }
 }

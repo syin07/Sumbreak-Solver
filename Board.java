@@ -1,4 +1,6 @@
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 record Board(Cell[][] cells) {
@@ -13,6 +15,50 @@ record Board(Cell[][] cells) {
 
     public Cell at(Position p) {
         return cells[p.row()][p.col()];
+    }
+
+    public boolean validPosition(Position p) {
+        return p.row() >= 0 && p.row() < this.height() && p.col() >= 0 && p.col() < this.width();
+    }
+
+    public boolean canMove(Position p1, Position p2) {
+        if (!this.validPosition(p1) || !this.validPosition(p2)) { return false; }
+        Cell c1 = this.at(p1), c2 = this.at(p2);
+        if (c1 instanceof Number && c2 instanceof Number) {
+            if (((Number)c1).value() == ((Number)c2).value()) { return true; }
+            return false;
+        }
+        return false;
+    }
+    
+    public boolean isSolved() {
+        int cnt = 0;
+        for (int i=0; i<this.height(); i++) {
+            for (int j=0; j<this.width(); j++) {
+                if (this.at(i, j) instanceof Number) cnt++;
+            }
+        }
+        return cnt == 1;
+    }
+    
+    public List<Move> validMoves() {
+        List<Move> res = new ArrayList<>();
+        for (int i=0; i<this.height(); i++) {
+            for (int j=0; j<this.width(); j++) {
+                Position pos = new Position(i, j);
+                Position right = new Position(i, j+1);
+                Position down = new Position(i+1, j);
+                if (canMove(pos, right)) {
+                    res.add(new Move(pos, right));
+                    res.add(new Move(right, pos));
+                }
+                if (canMove(pos, down)) {
+                    res.add(new Move(pos, down));
+                    res.add(new Move(down, pos));
+                }
+            }
+        }
+        return res;
     }
 
     Board move(Move mv)  {
@@ -53,17 +99,16 @@ record Board(Cell[][] cells) {
     public static void main(String args[]) {
         Cell[][] cells = {
             {new Empty(), new Number(1)},
-            {new Number(2), new Multiplier(2)}
+            {new Number(2), new Number(1)}
         };
 
         Board board = new Board(cells);
+
+        Board b2 = board.move(new Move(new Position(1, 1), new Position(0, 1)));
+        Board solved = b2.move(new Move(new Position(1, 1), new Position(1, 0)));
         
-        Move move = new Move(new Position(1, 1), new Position(0, 1));
-        Board newBoard = board.move(move);
-        
-        Renderer renderer = new Renderer();
-        ImageIO_.save(renderer.render(board), "board.png");
-        ImageIO_.save(renderer.render(newBoard), "newboard.png");
+        System.out.println(solved.isSolved());
+        System.out.println(b2.isSolved());
     }
 }
 
