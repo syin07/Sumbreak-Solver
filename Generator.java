@@ -26,12 +26,12 @@ class Generator {
 
         Collections.shuffle(res);
 
-        System.out.println("getNeighbors[" + p +  "]: " + res);
+        // System.out.println("getNeighbors[" + p +  "]: " + res);
 
         return res;
     }
 
-    Board generate(int n, int startingNum) {
+    GeneratedBoard generate(int n, int startingNum) {
         Cell[][] cells = new Cell[n][n];
         for (int i=0; i<n; i++) {
             for (int j=0; j<n; j++) {
@@ -49,12 +49,13 @@ class Generator {
             frontier.add(neighbor);
         }
         
+        List<Move> movelog = new ArrayList<>();
         List<Position> list = new ArrayList<>();
         while (frontier.size() > 0) {
             // choose a random position from the frontier
             list = new ArrayList<>(frontier);
 
-            System.out.println("frontier: " + list); //TODO TODO
+            // System.out.println("frontier: " + list);
 
             Position pos = list.get(rand.nextInt(list.size()));
             
@@ -65,6 +66,7 @@ class Generator {
                     int val = ((Number)candidate).value();
                     cells[pos.row()][pos.col()] = new Number(val / 2);
                     cells[neighbor.row()][neighbor.col()] = new Number(val / 2);
+                    movelog.add(new Move(neighbor, pos));
                     
                     if (val / 2 > 1) {
                         for (Position newPos : getNeighbors(pos, new Board(cells))) {
@@ -88,16 +90,21 @@ class Generator {
         if (!valid) {
             return generate(n, startingNum);
         } else {
-            return new Board(cells);
+            return new GeneratedBoard(new Board(cells), new Solution(movelog.reversed()));
         }
 
     }
 
     public static void main(String args[]) {
         Generator gen = new Generator();
-        Board board = gen.generate(5, 128);
+        GeneratedBoard result = gen.generate(3, 128);
         
         Renderer renderer = new Renderer();
-        ImageIO_.save(renderer.render(board), "random.png");
+        ImageIO_.save(renderer.render(result.board()), "random.png");
+        System.out.println("length: " + result.solution().length());
+
+        for (Move move:result.solution().moves()) {
+            System.out.println(move);
+        }
     }
 }
