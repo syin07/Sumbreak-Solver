@@ -61,6 +61,24 @@ record Board(Cell[][] cells) {
         return res;
     }
 
+    public List<Move> smallestMoves() { // TODO
+        List<Move> moves = this.validMoves();
+        List<Move> res = new ArrayList<>();
+        if (moves.size() == 0) { return res; }
+        
+        int smallest = ((Number)this.at(moves.get(0).p1())).value();
+        for (Move move : moves) {
+            int num = ((Number)this.at(move.p1())).value();
+            if (num < smallest) { smallest = num; }
+        }
+        for (Move move : moves) {
+            if (((Number)this.at(move.p1())).value() == smallest) {
+                res.add(move);
+            }
+        }
+        return res;
+    }
+
     Board move(Move mv)  {
         Cell[][] newCells = new Cell[this.height()][this.width()];
         for (int r=0; r<this.height(); r++) {
@@ -98,17 +116,15 @@ record Board(Cell[][] cells) {
     }
     public static void main(String args[]) {
         Cell[][] cells = {
-            {new Empty(), new Number(1)},
+            {new Number(2), new Number(1)},
             {new Number(2), new Number(1)}
         };
 
         Board board = new Board(cells);
-
-        Board b2 = board.move(new Move(new Position(1, 1), new Position(0, 1)));
-        Board solved = b2.move(new Move(new Position(1, 1), new Position(1, 0)));
         
-        System.out.println(solved.isSolved());
-        System.out.println(b2.isSolved());
+        System.out.println(board.validMoves());
+        System.out.println();
+        System.out.println(board.smallestMoves());
     }
 }
 

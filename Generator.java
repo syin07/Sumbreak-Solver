@@ -27,7 +27,7 @@ class Generator {
         return res;
     }
 
-    GeneratedBoard generate(int n, int startingNum) {
+    GeneratedBoard generate(int n, int startingNum, long seed) {
         Cell[][] cells = new Cell[n][n];
         for (int i=0; i<n; i++) {
             for (int j=0; j<n; j++) {
@@ -37,7 +37,7 @@ class Generator {
 
         Set<Position> frontier = new HashSet<>();
         // randomly pick starting block
-        Random rand = new Random();
+        Random rand = new Random(seed);
         int sr = rand.nextInt(n);
         int sc = rand.nextInt(n);
         cells[sr][sc] = new Number(startingNum);
@@ -84,7 +84,7 @@ class Generator {
             }
         }
         if (!valid) {
-            return generate(n, startingNum);
+            return generate(n, startingNum, seed);
         } else {
             return new GeneratedBoard(new Board(cells), new Solution(movelog.reversed()));
         }
@@ -92,10 +92,15 @@ class Generator {
     }
 
     public static void main(String args[]) {
-        Generator gen = new Generator();
-        GeneratedBoard result = gen.generate(10, 65536);
-        
+        Generator generator = new Generator();
         Renderer renderer = new Renderer();
-        renderer.saveGif(result.board(), result.solution(), "big");
+            
+        Pict[] frames = new Pict[10];
+        for (int i=0; i<10; i++) {
+            Board board = generator.generate(4, 128, i).board();
+            frames[i] = renderer.render(board);
+        }
+
+        ImageIO_.save(frames, 1000, "seedtest.gif");
     }
 }

@@ -64,7 +64,7 @@ class Renderer {
 
     public static void main(String args[]) {
         Generator gen = new Generator();
-        GeneratedBoard generated = gen.generate(5, 1024);
+        GeneratedBoard generated = gen.generate(5, 1024, 42L);
         Board board = generated.board();
         Solution solution = generated.solution();
 

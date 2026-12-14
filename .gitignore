@@ -1,3 +1,4 @@
 *.png
 *.class
 *.gif
+.DS_store
