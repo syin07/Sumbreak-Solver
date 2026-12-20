@@ -1,11 +1,14 @@
 import java.util.List;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 class RecursiveSolver implements Solver {
     public long nodeCount = 0;
     boolean mergeSmallest;
     boolean memoize;
     boolean earlyPruning;
+    Set<Board> visited = new HashSet<>();
 
     RecursiveSolver(boolean mergeSmallest, boolean memoize, boolean earlyPruning) {
         this.mergeSmallest = mergeSmallest;
@@ -19,9 +22,15 @@ class RecursiveSolver implements Solver {
 
     private Node recurse(Node node) {
         this.nodeCount++;
+
         Board board = node.board();
         if (board.isSolved()) {
             return node;
+        }
+        if (this.memoize) {
+            if (this.visited.contains(board)) {
+                return null;
+            }
         }
         
         List<Move> moves;
@@ -37,6 +46,11 @@ class RecursiveSolver implements Solver {
             if (result != null) {
                 return result;
             }
+        }
+        // if memoize optimization is active
+        // keep track of visited boards and 
+        if (this.memoize) {
+            this.visited.add(board);
         }
         
         return null;

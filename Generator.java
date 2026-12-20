@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Collections;
 
 class Generator {
-    List<Position> getNeighbors(Position p, Board board) { // remember to return the array in random order
+    List<Position> getNeighbors(Position p, Board board, Random rand) { // remember to return the array in random order
         int[][] dirs = {
             {1, 0},
             {0, 1},
@@ -20,7 +20,7 @@ class Generator {
             if (board.validPosition(newPos)) { res.add(newPos); }
         }
 
-        Collections.shuffle(res);
+        Collections.shuffle(res, rand);
 
         // System.out.println("getNeighbors[" + p +  "]: " + res);
 
@@ -41,7 +41,7 @@ class Generator {
         int sr = rand.nextInt(n);
         int sc = rand.nextInt(n);
         cells[sr][sc] = new Number(startingNum);
-        for (Position neighbor : getNeighbors(new Position(sr, sc), new Board(cells))) {
+        for (Position neighbor : getNeighbors(new Position(sr, sc), new Board(cells), rand)) {
             frontier.add(neighbor);
         }
         
@@ -56,7 +56,7 @@ class Generator {
             Position pos = list.get(rand.nextInt(list.size()));
             
             // choose a compatible neighbor of the new node (number with value > 1)
-            for (Position neighbor : getNeighbors(pos, new Board(cells))) {
+            for (Position neighbor : getNeighbors(pos, new Board(cells), rand)) {
                 Cell candidate = cells[neighbor.row()][neighbor.col()];
                 if (candidate instanceof Number && ((Number)candidate).value() > 1) { // valid neighbor found -> split the number
                     int val = ((Number)candidate).value();
@@ -65,7 +65,7 @@ class Generator {
                     movelog.add(new Move(neighbor, pos));
                     
                     if (val / 2 > 1) {
-                        for (Position newPos : getNeighbors(pos, new Board(cells))) {
+                        for (Position newPos : getNeighbors(pos, new Board(cells), rand)) {
                             // System.out.println(cells[newPos.row()][newPos.col()].getClass());
                             if (cells[newPos.row()][newPos.col()] instanceof Empty) { frontier.add(newPos); }
                         }
@@ -84,14 +84,14 @@ class Generator {
             }
         }
         if (!valid) {
-            return generate(n, startingNum, seed);
+            return generate(n, startingNum, rand.nextInt(1000));
         } else {
             return new GeneratedBoard(new Board(cells), new Solution(movelog.reversed()));
         }
 
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Generator generator = new Generator();
         Renderer renderer = new Renderer();
             

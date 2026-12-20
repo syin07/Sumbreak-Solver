@@ -1,10 +1,8 @@
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
-import java.util.Map;
-import java.util.HashMap;
 
-class Testing {
+class Benchmark {
     static int argmax(List<Long> ar) {
         int mxInd = 0;
         for (int i=0; i<ar.size(); i++) {
@@ -96,7 +94,7 @@ class Testing {
         
         // for each thing report: mean, median, 10th percentile, 90th percentile
         System.out.println("Node counts:");
-        Testing.printStats(trialNodeCounts);
+        printStats(trialNodeCounts);
         System.out.println("\nRuntimes:");
         printStats(trialRuntimes);
     }
