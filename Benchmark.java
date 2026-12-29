@@ -64,7 +64,7 @@ class Benchmark {
             Board board = generated.board();
             Solution solution = generated.solution();
             
-            Solver solver = new RecursiveSolver(false, false, true);
+            Solver solver = new RecursiveSolver(true, true, true);
             
             long start = System.nanoTime();
 
